@@ -1,142 +1,114 @@
-# Pokémon Data Explorer - Technical Assessment
+# Pokemon Data Explorer
 
-## Overview
-
-This technical assessment evaluates front-end development skills using Next.js, focusing on:
-- API integration and data fetching
-- Dynamic UI component creation
-- State management
-- Error handling
-- Component reusability
-- Clean code practices
+A Next.js technical assessment project for browsing Pokemon, searching the PokeAPI dataset, and viewing type-based detail tabs for each selected Pokemon.
 
 ## Tech Stack
 
-- Next.js (App Router)
-- React
-- Tailwind CSS
+- Next.js 14.2.35
+- React 18
+- Tailwind CSS 3.4.19
+- PostCSS + Autoprefixer
+- PokeAPI
 
-## Getting Started
+## Run Locally
 
-1. **Clone the repository**
-   ```bash
-   git clone [repository-url]
-   cd Techstuff_Assessment_R-02
-   ```
+```bash
+npm install
+npm run dev
+```
 
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
+Open `http://localhost:3000`.
 
-3. **Start development server**
-   ```bash
-   npm run dev
-   ```
-   The application will be available at `http://localhost:3000`
+## Production Verification
 
-## Project Requirements
+```bash
+npm run lint
+npm run build
+```
 
-The project is structured into three progressive levels, each building upon the previous one.
+## Project Structure
 
-### Level 1: Pokémon Table with Pagination
+```text
+app/
+  components/
+    PokePage.js
+    PokemonTable.js
+    Pagination.js
+    SearchBar.js
+    PokemonDetails.js
+  poke/
+    loading.js
+    page.js
+  globals.css
+  layout.js
+  page.js
+```
 
-**Requirements:**
-1. Create a table displaying Pokémon data from `https://pokeapi.co/api/v2/pokemon`
-   - Columns: Sr. Number, Poke Name
-   - Implement at `/poke` route using Next.js App Router
+## Architecture Overview
 
-2. Pagination Implementation
-   - Add Previous/Next navigation controls
-   - Display total page count
-   - Implement proper button states (disabled when appropriate)
-   - Handle data fetching for page navigation
+- `PokePage.js` is the page container and owns API calls, pagination state, search state, selected Pokemon state, and type-tab state.
+- `PokemonTable.js` renders the list table plus loading and error states.
+- `Pagination.js` handles Previous/Next buttons, page-number buttons, ellipsis, and explicit `Page X of Y` text.
+- `SearchBar.js` contains the reusable search input UI.
+- `PokemonDetails.js` renders the selected Pokemon card, type tabs, type metrics, and base stats.
 
-### Level 2: Interactive Pokémon Details
+## API Integration
 
-**Requirements:**
-1. Clickable Pokémon Names
-   - Fetch and display detailed information on click
-   - Show Pokémon types as tabs on the right side
+The app uses three main API flows:
 
-2. Type-Specific Information
-   - Display relevant data under each type tab:
-     - Game Indices count
-     - Total moves count
-   - Implement smooth tab switching with data updates
+- `GET https://pokeapi.co/api/v2/pokemon?limit=20&offset=...`
+  - Used for Level 1 pagination.
+- `GET https://pokeapi.co/api/v2/pokemon/{id or name}`
+  - Fetched from the clicked Pokemon row URL to populate the details panel.
+- `GET https://pokeapi.co/api/v2/type/{typeName}`
+  - Fetched when a type tab is selected so each tab shows meaningful, type-specific data.
+
+## Assessment Mapping
+
+### Level 1: Pokemon Table with Pagination
+
+- `/poke` route implemented
+- Sr. Number and Pokemon name columns shown
+- Previous/Next controls implemented
+- Total page count shown as `Page X of Y`
+- Data fetched page-by-page using `limit` and `offset`
+
+### Level 2: Interactive Pokemon Details
+
+- Clicking a Pokemon fetches its individual detail response
+- Type tabs are rendered from `pokemonDetails.types`
+- Clicking a tab fetches the selected type endpoint
+- Each type tab displays:
+  - `Game Indices` from `typeData.game_indices.length`
+  - `Total Moves` from `typeData.moves.length`
 
 ### Level 3: Enhanced User Experience
 
-**Requirements:**
-1. Error Handling
-   - Implement comprehensive error handling for API calls
-   - Display user-friendly error messages
-   - Handle edge cases gracefully
+- Loading states for the list, details panel, and type-tab metrics
+- Error handling for list fetches, search-list fetches, details fetches, and type fetches
+- Empty-state handling for search results
+- Search across the full Pokemon list
+- Selection-state handling and request race protection
 
-2. Loading States
-   - Add loading indicators during data fetching
-   - Ensure smooth transitions between states
+## Key Decisions
 
-## Project Layout
+- The list endpoint is kept paginated for performance.
+- Search loads the full Pokemon name list once and filters client-side for fast lookup.
+- Pokemon details always come from the clicked Pokemon URL so the details panel uses the richer response.
+- Type tabs use a second endpoint because the Pokemon detail payload does not provide tab-specific metric counts by itself.
+- Details requests are protected against race conditions so a slower earlier click cannot overwrite a newer selection.
 
-The wireframe below represents the basic layout structure. You have creative freedom for the final design implementation.
+## Known Limitations
 
-![Wireframe](./public/Wireframe_Assessment-2.jpg)
+- Search is client-side after the full name list is loaded.
+- Type-fetch failures currently fall back to an empty metric area instead of a dedicated retry card.
 
-## Development Guidelines
+## Manual Test Checklist
 
-1. **Code Quality**
-   - Follow React best practices
-   - Break down components logically
-   - Implement effective prop and state management
-   - Write clean, maintainable code
-
-2. **Git Practices**
-   - Maintain a clean and meaningful commit history
-   - Write descriptive commit messages
-   - Your git history will be reviewed to understand your development process
-
-## Important Notes
-
-1. **Time Management**
-   - Take sufficient time to demonstrate best practices
-   - Focus on code quality and architecture
-   - Don't rush the implementation
-
-2. **Allowed Resources**
-   - ✅ Google search
-   - ✅ Third-party UI libraries
-   - ✅ NPM packages for functionality
-
-3. **Restrictions**
-   - ❌ AI tools (ChatGPT, GitHub Copilot, etc.)
-   - Note: Submissions will be verified using zerogpt.com
-   - AI usage will lead to disqualification
-
-## Evaluation Criteria
-
-1. **Functionality**
-   - Completion of all three levels
-   - Accurate API integration
-   - Proper error handling
-
-2. **Code Quality**
-   - Component reusability
-   - Code organization
-   - Best practices implementation
-
-3. **Development Process**
-   - Git commit history
-   - Problem-solving approach
-   - Code structure decisions
-
-## Submission
-
-1. Ensure all features are working as expected
-2. Verify your git history is clean and meaningful
-3. Make sure the code runs without any errors
-4. Double-check the implementation against all requirements
-
----
-
-Good luck with your assessment! If you have any questions, please reach out to the hiring team.
+- Open `/poke`
+- Navigate between pages and verify `Page X of Y`
+- Search for a Pokemon outside page 1
+- Click a Pokemon and verify type tabs appear
+- Switch tabs and verify the metrics update
+- Disconnect the network and confirm error states appear
+- Search for a missing term and verify the empty state
